@@ -4,42 +4,23 @@ import { ToonModel } from '../components/models/ToonModel'
 
 const PRODUCTS = [
   {
-    id: 'kill',
-    name: 'kill t shirt',
-    image: '/shop/kill_full.png',
-    zoomImage: '/shop/kill_zoomed.png',
-    soldOut: true,
+    id: 'hoodie-logo-odin',
+    name: 'hoodie monday mice logo odin',
+    image: '/shop/hoodie-logo-odin-full.webp',
+    zoomImage: '/shop/hoodie-logo-odin-detail.webp',
   },
   {
-    id: 'sima',
-    name: 'sima t shirt',
-    image: '/shop/sima_full.png',
-    zoomImage: '/shop/sima_zoomed.png',
-    soldOut: true,
-  },
-  {
-    id: 'spiral',
-    name: 'spiral t shirt',
-    image: '/shop/spiral_full.png',
-    zoomImage: '/shop/spiral_zoomed.png',
-    soldOut: true,
-  },
-  {
-    id: 'jail',
-    name: 'jail t shirt',
-    image: '/shop/jail_full.png',
-    zoomImage: '/shop/jail_zoomed.png',
-    soldOut: true,
+    id: 'hoodie-logo-dva',
+    name: 'hoodie monday mice logo dva',
+    image: '/shop/hoodie-logo-dva-full.webp',
+    zoomImage: '/shop/hoodie-logo-dva-detail.webp',
   },
 ]
 
-const SIZES = [
-  { value: 'M', label: 'M — SOLD OUT', soldOut: true },
-  { value: 'L', label: 'L — SOLD OUT', soldOut: true },
-  { value: 'XL', label: 'XL — SOLD OUT', soldOut: true },
-]
-const DEFAULT_SIZE = SIZES[0].value
-const PRICE = 3000
+const SIZES = ['M', 'L']
+const DEFAULT_SIZE = SIZES[0]
+const PRICE = 7400
+const DESCRIPTION = 'Состав: 100% одежда'
 
 const formatPrice = (value) => `${value.toLocaleString('ru-RU')} ₽`
 
@@ -152,6 +133,7 @@ export function ShopPage({ onBack }) {
                   <div>
                     <h2 className="shop-card__name">{product.name}</h2>
                     <p className="shop-card__price">{formatPrice(PRICE)}</p>
+                    <p className="shop-card__description">{DESCRIPTION}</p>
                   </div>
                   <label className="shop-card__size">
                     <span>размер</span>
@@ -166,8 +148,8 @@ export function ShopPage({ onBack }) {
                       }
                     >
                       {SIZES.map((size) => (
-                        <option value={size.value} key={size.value} disabled={size.soldOut}>
-                          {size.label}
+                        <option value={size} key={size}>
+                          {size}
                         </option>
                       ))}
                     </select>
@@ -223,17 +205,6 @@ export function ShopPage({ onBack }) {
                 оформить заказ
               </button>
             )}
-
-            <div className="shop-details">
-              <section>
-                <h3>Характеристики:</h3>
-                <ul>
-                  <li>Принт пластизольными красками на груди</li>
-                  <li>Оверсайз крой</li>
-                  <li>Состав: 100% хлопок, 245 г/м²</li>
-                </ul>
-              </section>
-            </div>
           </aside>
         </div>
       </section>
