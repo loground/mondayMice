@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { HomePage } from './pages/HomePage'
 import { MmicePage } from './pages/MmicePage'
+import { PatsanyPage } from './pages/PatsanyPage'
 import { ShopPage } from './pages/ShopPage'
 import './App.css'
 
@@ -79,6 +80,7 @@ function App() {
         <Route path="/warmupbeforeburial" element={<MmicePage onBack={() => navigate('/gallery')} />} />
         <Route path="/mmice" element={<MmicePage variant="magatour" onBack={() => navigate('/gallery')} />} />
         <Route path="/otem" element={<MmicePage variant="otem" onBack={() => navigate('/gallery')} />} />
+        <Route path="/patsany-menya-ne-khvatit" element={<PatsanyPage onBack={() => navigate('/gallery')} />} />
         <Route path="/shop" element={<ShopPage onBack={() => startRouteTransition('/', { fromShop: true })} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -35,6 +35,7 @@ function CursorFollowerLight({ active }) {
 }
 
 export function ModelSlot({
+  ariaLabel,
   canvasKey,
   className,
   modelPath,
@@ -81,9 +82,13 @@ export function ModelSlot({
       }
       onClick={(event) => onToggle(event.currentTarget)}
       role="button"
+      aria-label={ariaLabel}
       tabIndex={0}
       onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') onToggle(event.currentTarget)
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          onToggle(event.currentTarget)
+        }
       }}
     >
       <Canvas key={canvasKey} camera={{ position: [0, 0, 4.8], fov: 34 }} dpr={[1, 2]}>

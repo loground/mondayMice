@@ -18,7 +18,6 @@ export function HomePage({ galleryOpen = false, onCloseGallery, onOpenGallery, o
   const [cartCanvasVersion, setCartCanvasVersion] = useState(0)
   const [cartSlotVersion, setCartSlotVersion] = useState(0)
   const [tvModelVersion, setTvModelVersion] = useState(0)
-  const [bannerFilter, setBannerFilter] = useState('all')
   const [returnSwipe, setReturnSwipe] = useState('')
   const [spriteTransitionActive, setSpriteTransitionActive] = useState(false)
   const [suppressSelectTransition, setSuppressSelectTransition] = useState(false)
@@ -46,7 +45,6 @@ export function HomePage({ galleryOpen = false, onCloseGallery, onOpenGallery, o
         delay: '90ms',
         image: '/banners/mmice.png',
         label: 'MMICE FULL VIDEO 2025',
-        category: 'skate',
         route: '/warmupbeforeburial',
       },
       {
@@ -54,7 +52,6 @@ export function HomePage({ galleryOpen = false, onCloseGallery, onOpenGallery, o
         delay: '180ms',
         image: '/banners/m-mice-china.png',
         label: 'MAGAMAEV PROTOUR',
-        category: 'skate',
         route: '/mmice',
       },
       {
@@ -62,23 +59,19 @@ export function HomePage({ galleryOpen = false, onCloseGallery, onOpenGallery, o
         delay: '270ms',
         image: '/banners/otem.png',
         label: 'ОТЭМ',
-        category: 'skate',
         route: '/otem',
+      },
+      {
+        id: 'tv-banner-3',
+        delay: '360ms',
+        image: '/banners/patsany-menya-ne-khvatit.jpg',
+        label: 'PATSANY, MENYA NE KHVATIT',
+        route: '/patsany-menya-ne-khvatit',
+        directLink: true,
       },
     ],
     [],
   )
-  const bannerFilters = useMemo(
-    () => [
-      { id: 'all', label: 'ALL' },
-      { id: 'skate', label: 'SK8CL1PS' },
-    ],
-    [],
-  )
-  const filteredTvBanners = useMemo(() => {
-    if (bannerFilter === 'all') return tvBanners
-    return tvBanners.filter((banner) => banner.category === bannerFilter)
-  }, [bannerFilter, tvBanners])
   const spotlightImages = useMemo(
     () =>
       ['/spotlightImages/test1.png', '/spotlightImages/test2.png', '/spotlightImages/test3.png'].map((src, index) => ({
@@ -341,7 +334,7 @@ export function HomePage({ galleryOpen = false, onCloseGallery, onOpenGallery, o
 
     banners.forEach((banner) => observer.observe(banner))
     return () => observer.disconnect()
-  }, [tvPanelVisible, filteredTvBanners])
+  }, [tvPanelVisible, tvBanners])
 
   useEffect(() => {
     let mounted = true
@@ -393,9 +386,12 @@ export function HomePage({ galleryOpen = false, onCloseGallery, onOpenGallery, o
     }
   }, [])
 
-  const handleBannerClick = (route) => {
-    if (!route || typeof onOpenMmice !== 'function') return
-    onOpenMmice(route)
+  const handleBannerClick = (event, banner) => {
+    if (banner.directLink || typeof onOpenMmice !== 'function') return
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+
+    event.preventDefault()
+    onOpenMmice(banner.route)
   }
 
   return (
@@ -433,7 +429,8 @@ export function HomePage({ galleryOpen = false, onCloseGallery, onOpenGallery, o
         <ModelSlot
           key={`tv-slot-${tvSlotVersion}`}
           canvasKey={`tv-canvas-${tvCanvasVersion}`}
-          className="tv"
+          ariaLabel={galleryOpen ? 'Back to home' : 'Open gallery'}
+          className={galleryOpen ? 'tv tv--corner' : 'tv'}
           modelPath="/tv.glb"
           modelType="tv"
           tiltSign={1}
@@ -473,33 +470,20 @@ export function HomePage({ galleryOpen = false, onCloseGallery, onOpenGallery, o
         aria-hidden={!tvPanelVisible}
       >
         <div className="tv-banners">
-          {filteredTvBanners.map((banner) => (
-            <button
+          {tvBanners.map((banner) => (
+            <Link
               key={banner.id}
-              type="button"
+              to={banner.route}
               className="tv-banner"
-              style={{
-                '--banner-delay': banner.delay,
-              }}
-              onClick={() => handleBannerClick(banner.route)}
+              style={{ '--banner-delay': banner.delay }}
+              onClick={(event) => handleBannerClick(event, banner)}
+              tabIndex={tvPanelVisible ? undefined : -1}
             >
-              <img className="tv-banner__image" src={banner.image} alt={banner.label} />
-              <div className="tv-banner__overlay" />
-              <div className="tv-banner__label">{banner.label}</div>
-            </button>
+              <img className="tv-banner__image" src={banner.image} alt="" />
+              <span className="tv-banner__overlay" />
+              <span className="tv-banner__label">{banner.label}</span>
+            </Link>
           ))}
-          <div className={`tv-filters ${tvPanelVisible ? 'is-visible' : ''}`}>
-            {bannerFilters.map((filter) => (
-              <button
-                key={filter.id}
-                type="button"
-                className={`tv-filter-btn ${bannerFilter === filter.id ? 'is-active' : ''}`}
-                onClick={() => setBannerFilter(filter.id)}
-              >
-                {filter.label}
-              </button>
-            ))}
-          </div>
           <div className="tv-footer-slot">
             <Link className="tv-footer-slot__link" to="/" aria-label="Return to main page">
               <img className="tv-footer-slot__image" src="/images/footer.png" alt="Monday Mice" />

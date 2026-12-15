@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { ToonModel } from '../components/models/ToonModel'
 
@@ -21,6 +21,7 @@ const SIZES = ['M', 'L']
 const DEFAULT_SIZE = SIZES[0]
 const PRICE = 7400
 const DESCRIPTION = 'Состав: 100% одежда'
+const IMAGE_SWIPE_THRESHOLD = 32
 
 const formatPrice = (value) => `${value.toLocaleString('ru-RU')} ₽`
 
@@ -32,6 +33,9 @@ export function ShopPage({ onBack }) {
   const [cartItems, setCartItems] = useState([])
   const [previewProduct, setPreviewProduct] = useState(null)
   const [loadedImages, setLoadedImages] = useState({})
+  const [showingDetail, setShowingDetail] = useState({})
+  const imageSwipe = useRef(null)
+  const suppressImageClick = useRef(false)
 
   const cartTotal = cartItems.length * PRICE
 
@@ -68,32 +72,56 @@ export function ShopPage({ onBack }) {
     setLoadedImages((loaded) => (loaded[src] ? loaded : { ...loaded, [src]: true }))
   }
 
+  const startImageSwipe = (event) => {
+    if (!event.isPrimary) return
+    suppressImageClick.current = false
+
+    if (event.pointerType !== 'touch' || !window.matchMedia('(max-width: 900px)').matches) return
+
+    imageSwipe.current = { id: event.pointerId, x: event.clientX, y: event.clientY }
+  }
+
+  const finishImageSwipe = (event, productId) => {
+    const start = imageSwipe.current
+    if (start?.id !== event.pointerId) return
+    imageSwipe.current = null
+
+    const distanceX = event.clientX - start.x
+    const distanceY = event.clientY - start.y
+    if (Math.abs(distanceX) < IMAGE_SWIPE_THRESHOLD || Math.abs(distanceX) <= Math.abs(distanceY)) return
+
+    suppressImageClick.current = true
+    setShowingDetail((images) => ({ ...images, [productId]: distanceX < 0 }))
+  }
+
   return (
     <main className="shop-page" aria-label="Shop page">
-      <button
-        type="button"
-        className="shop-page__corner-model"
-        onClick={onBack}
-        onPointerEnter={() => setHovered(true)}
-        onPointerLeave={() => setHovered(false)}
-        onPointerCancel={() => setHovered(false)}
-        aria-label="Back"
-      >
-        <Canvas camera={{ position: [0, 0, 4.8], fov: 34 }} dpr={[1, 2]}>
-          <ambientLight intensity={0.72} color="#f5f1e8" />
-          <hemisphereLight intensity={0.86} color="#ffe2b5" groundColor="#9fb3d8" />
-          <directionalLight position={[2.8, 3.2, 2]} intensity={1.1} color="#ffdcb2" />
-          <directionalLight position={[-2, 1.8, -2.2]} intensity={0.55} color="#ccdcff" />
-          <ToonModel
-            modelPath="/newMouse.glb"
-            hovered={hovered}
-            selected
-            animate
-            snapToBasePose
-            onReady={handleModelReady}
-          />
-        </Canvas>
-      </button>
+      <header className="shop-page__header">
+        <button
+          type="button"
+          className="shop-page__corner-model"
+          onClick={onBack}
+          onPointerEnter={() => setHovered(true)}
+          onPointerLeave={() => setHovered(false)}
+          onPointerCancel={() => setHovered(false)}
+          aria-label="Back"
+        >
+          <Canvas camera={{ position: [0, 0, 4.8], fov: 34 }} dpr={[1, 2]}>
+            <ambientLight intensity={0.72} color="#f5f1e8" />
+            <hemisphereLight intensity={0.86} color="#ffe2b5" groundColor="#9fb3d8" />
+            <directionalLight position={[2.8, 3.2, 2]} intensity={1.1} color="#ffdcb2" />
+            <directionalLight position={[-2, 1.8, -2.2]} intensity={0.55} color="#ccdcff" />
+            <ToonModel
+              modelPath="/newMouse.glb"
+              hovered={hovered}
+              selected
+              animate
+              snapToBasePose
+              onReady={handleModelReady}
+            />
+          </Canvas>
+        </button>
+      </header>
 
       <section className="shop-page__content">
         <div className="shop-page__catalog" aria-label="Monday mice shop">
@@ -103,9 +131,17 @@ export function ShopPage({ onBack }) {
                 <button
                   className={`shop-card__image-wrap ${
                     loadedImages[product.image] && loadedImages[product.zoomImage] ? 'is-loaded' : 'is-loading'
-                  }`}
+                  }${showingDetail[product.id] ? ' is-showing-detail' : ''}`}
                   type="button"
-                  onClick={() => setPreviewProduct(product)}
+                  onPointerDown={startImageSwipe}
+                  onPointerUp={(event) => finishImageSwipe(event, product.id)}
+                  onPointerCancel={(event) => {
+                    if (imageSwipe.current?.id === event.pointerId) imageSwipe.current = null
+                  }}
+                  onClick={(event) => {
+                    if (event.detail === 0 || !suppressImageClick.current) setPreviewProduct(product)
+                    suppressImageClick.current = false
+                  }}
                   aria-label={`Открыть фото ${product.name}`}
                 >
                   <img
